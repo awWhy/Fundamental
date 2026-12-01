@@ -12,14 +12,16 @@
         <script src="Code.js" defer></script>
     </head>
     <body>
-        <aside id="loading">
+        <!-- Required Elements that can't be appended on page load -->
+        <button type="button" id="globalToggle0" class="specialToggle" style="display: none;">OFF</button>
+        <button type="button" id="globalToggle4" class="specialToggle" style="display: none;">OFF</button>
+        <button type="button" id="globalToggle10" class="specialToggle" style="display: none;">OFF</button>
+        <button type="button" id="globalToggle11" class="specialToggle" style="display: none;">OFF</button>
+        <aside id="loading"> <!-- Deleted once page is loaded -->
             <h1 class="biggerWord">Fundamental</h1>
             <p class="whiteText">Game is loading. If it won't load (after trying to reload at least once), then can try to report it on <a href="https://discord.gg/JftTEJW83d" target="_blank" rel="noopener noreferrer">discord</a> or <a href="https://github.com/awWhy/Fundamental/issues" target="_blank" rel="noopener noreferrer">github</a></p>
             <noscript>Java Script is disabled, game cannot work without it</noscript>
         </aside>
-        <button type="button" id="globalToggle0" class="specialToggle" style="display: none;">OFF</button>
-        <button type="button" id="globalToggle4" class="specialToggle" style="display: none;">OFF</button>
-        <button type="button" id="globalToggle10" class="specialToggle" style="display: none;">OFF</button>
         <div id="bigWindow" style="display: none;"></div>
         <div id="alertMain" style="display: none;">
             <article role="alertdialog" aria-modal="true" aria-label="Alert window">
@@ -42,7 +44,7 @@
                 </div>
             </div>
         </article>
-        <article id="notifications" aria-live="polite" role="none"></article>
+        <article id="notifications" aria-live="polite" aria-label="Notifications"></article>
         <aside id="hoverWindow" class="whiteText" style="display: none;" aria-label="Hover text"></aside>
         <main style="display: none;">
             <section id="stageTab" role="none">
@@ -1011,7 +1013,7 @@
                                 <button type="button" id="loadoutsDelete" class="hollowButton">Delete</button>
                             </div>
                             <label id="loadoutsEditLabel"><span class="hasTitle" data-title="Inflatons required">0</span><input type="text" id="loadoutsEdit" autocomplete="off"></label>
-                            <p id="loadoutsList">Saved: <span></span><button type="button" id="loadoutsLoadAuto" class="selectBtn greenText">Current</button>, <button type="button" id="loadoutsLoadDefault" class="selectBtn greenText hasTitle" data-title="Saved by shift clicking 'Save'">Default</button></p>
+                            <p id="loadoutsList">Saved: <span></span><button type="button" id="loadoutsLoadCurrent" class="selectBtn greenText">Current</button>, <button type="button" id="loadoutsLoadDefault" class="selectBtn greenText hasTitle" data-title="Saved by shift clicking 'Save'">Default</button></p>
                             <p class="center">(Can click shift to quick load and refund)</p>
                         </article>
                         <div id="inflationText" class="descriptionText darkvioletText">
@@ -1192,6 +1194,7 @@
                                         <p class="stageText">slot - <span class="whiteText">current save slot as</span> number <span class="whiteText">from 0 to 9</span></p>
                                         <p class="stageText">tab - <span class="whiteText">tab to load as a</span> number <span class="whiteText">or exact</span> text</p>
                                         <p class="stageText">subtab - <span class="whiteText">subtab to load as a</span> number <span class="whiteText">or exact</span> text</p>
+                                        <p class="stageText">stage - <span class="whiteText">active Stage to change into as a</span> number <span class="whiteText">or exact</span> text</p>
                                         <p class="blueText">noOffine - <span class="whiteText">auto reject Offline on page load</span></p>
                                         <p class="stageText">MD - <span class="whiteText">enable Mobile Device support</span></p>
                                         <p class="stageText">SR - <span class="whiteText">enable Screen Reader support</span></p>
@@ -1475,7 +1478,7 @@
                                 <h4 class="darkvioletText">Total: <span id="mergeTotal" class="greenText">1</span> ^2</h4>
                             </article>
                             <p id="mergeResets" class="darkvioletText">Merge resets: <span>0</span> | <span class="greenText">1</span> Max</p>
-                            <p id="galaxyBase" class="grayText">Galaxy base: <span class="orangeText">0</span></p>
+                            <p id="galaxyBase" class="grayText">Boost per Galaxy: <span class="orangeText">0</span></p>
                         </div>
                         <div class="stats stage6Only">
                             <article id="nucleationBoost">
