@@ -311,6 +311,7 @@ export interface globalType {
         buttonBorder: string[]
         imageBorderColor: string[]
         costName: string[]
+        /** Reference never changes */
         activeAll: number[]
     }
     dischargeInfo: {
@@ -481,6 +482,7 @@ export interface globalType {
         maxActive: number
     }>
     challengesInfo: [challengeBase & {
+        /** Visual only */
         needText: Array<Array<() => string | null>>
         /** [Void, Supervoid] */
         rewardText: string[][][]
@@ -616,7 +618,7 @@ export interface globalSaveType {
     resourcesXY: [string, string]
     /** Hotkeys type[0], Elements as tab[1], Allow text selection[2], Footer on top[3], Hide global stats[4],
      * Hide main scrollbar[5], Milestone notifications[6], Autosave on blur[7], Swap alert buttons[8],
-     * Auto accept Offline[9], Alternative global stats[10] */
+     * Auto accept Offline[9], Alternative global stats[10], Combined Numpad and Numbers[11] */
     toggles: boolean[]
     /** Point[0], Separator[1] */
     format: [string, string]

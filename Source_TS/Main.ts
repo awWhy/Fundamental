@@ -1,6 +1,6 @@
-import { player, global, updatePlayer, prepareVacuum, fillMissingValues, vacuumStart } from './Player';
+import { player, global, updatePlayer, prepareVacuum, fillMissingValues, vacuumStart, effectsCache } from './Player';
 import { getUpgradeDescription, switchTab, numbersUpdate, visualUpdate, format, getChallengeDescription, stageUpdate, updateCollapsePoints, getChallengeRewards } from './Update';
-import { assignBuildingsProduction, buyBuilding, buyStrangeness, buyUpgrades, buyVerse, calculateTreeCost, collapseResetUser, dischargeResetUser, endResetUser, enterExitChallengeUser, inflationRefund, mergeResetUser, nucleationResetUser, randomValue, rankResetUser, setActiveStage, stageFullReset, stageResetUser, switchStage, timeUpdate, toggleChallengeTypeUser, vaporizationResetUser } from './Stage';
+import { assignBuildingsProduction, buyBuilding, buyStrangeness, buyUpgrades, buyVerse, calculateTreeCost, collapseResetUser, dischargeResetUser, endResetUser, enterExitChallengeUser, inflationRefundUser, mergeResetUser, nucleationResetUser, randomValue, rankResetUser, setActiveStage, stageFullReset, stageResetUser, switchStage, timeUpdate, toggleChallengeTypeUser, vaporizationResetUser } from './Stage';
 import { Alert, Prompt, setTheme, changeFontSize, changeFormat, specialHTML, replayEvent, Confirm, preventImageUnload, Notify, MDStrangenessPage, globalSave, toggleSpecial, saveGlobalSettings, openHotkeys, openVersionInfo, errorNotify, enableApril, enableLightness, openGlobalStats, createGlobalStatsWindow } from './Special';
 import { assignHotkeys, buyAll, buyStrangenessMax, createAll, detectHotkey, detectShift, handleTouchHotkeys, hotkeys, offlineWarp, strangenessAll, toggleAll, toggleShift } from './Hotkeys';
 import { checkUpgrade, stageResetType } from './Check';
@@ -572,13 +572,12 @@ const handleAutoResearchCreation = (index: number) => {
 /** Sets selected loadout to provided */
 export const loadoutsFinal = (load: number[]) => {
     if (!global.loadoutsInfo.open) { return; }
-    const appeared = {} as Record<number, number>;
+    const appeared = cloneArray(playerStart.tree[0]);
 
     let cost = 0;
     let string = '';
     for (let i = 0, dupes = 0; i < load.length; i += dupes, dupes = 0) {
         const current = load[i];
-        appeared[current] ??= 0;
         do {
             cost += calculateTreeCost(current, 0, appeared[current]);
             appeared[current] += 1;
@@ -628,7 +627,7 @@ const loadoutsSave = (saveDefault = false) => {
     Notify(`Saved loadout as '${name}'`);
 };
 export const loadoutsLoad = async(loadout: number[], noConfirmation = true) => {
-    if (!await inflationRefund(noConfirmation, true)) { return; }
+    if (!await inflationRefundUser(noConfirmation, true)) { return; }
 
     for (let i = 0; i < loadout.length; i++) {
         if (!checkUpgrade(loadout[i], 0, 'inflation')) { continue; }
@@ -637,7 +636,7 @@ export const loadoutsLoad = async(loadout: number[], noConfirmation = true) => {
     numbersUpdate();
     if (globalSave.SRSettings[0]) { getId('SRMain').textContent = 'Loaded loadout'; }
 };
-const loadoutsLoadAuto = () => {
+const loadoutsCurrent = () => {
     const array = [];
     for (let i = 0; i < player.tree[0].length; i++) {
         for (let r = player.tree[0][i]; r > 0; r--) { array.push(i); }
@@ -1771,12 +1770,12 @@ try { //Start everything
             }
         });
     }
-    getId('inflationRefund').addEventListener('click', () => void inflationRefund(global.hotkeys.shift));
+    getId('inflationRefund').addEventListener('click', () => void inflationRefundUser(global.hotkeys.shift));
     getId('inflationLoadouts').addEventListener('click', () => {
         if ((global.loadoutsInfo.open = !global.loadoutsInfo.open)) {
             getId('loadoutsMain').style.display = '';
             (getId('loadoutsName') as HTMLInputElement).value = 'Current';
-            loadoutsLoadAuto();
+            loadoutsCurrent();
             loadoutsRecreate();
         } else { getId('loadoutsMain').style.display = 'none'; }
         if (globalSave.SRSettings[0]) { getId('inflationLoadouts').ariaExpanded = `${global.loadoutsInfo.open}`; }
@@ -1784,8 +1783,7 @@ try { //Start everything
     getId('loadoutsEdit').addEventListener('change', () => {
         const first = (getId('loadoutsEdit') as HTMLInputElement).value.split(/[., ]+/);
         const final = [];
-        const max = global.treeInfo[0].max;
-        const left = {} as Record<number, number>;
+        const remains = cloneArray(global.treeInfo[0].max);
         for (let i = 0; i < first.length; i++) {
             const index = first[i].indexOf('x');
             let repeat = 1;
@@ -1796,9 +1794,8 @@ try { //Start everything
             }
             const number = Math.trunc(Number(first[i]) - 1);
             if (!checkUpgrade(number, 0, 'inflation')) { continue; }
-            left[number] ??= max[number];
-            if (repeat > left[number]) { repeat = left[number]; }
-            left[number] -= repeat;
+            if (repeat > remains[number]) { repeat = remains[number]; }
+            remains[number] -= repeat;
             for (let r = 0; r < repeat; r++) { final.push(number); }
         }
         loadoutsFinal(final);
@@ -1844,7 +1841,7 @@ try { //Start everything
         }
         loadoutsRecreate();
     });
-    getId('loadoutsLoadAuto').addEventListener('click', loadoutsLoadAuto);
+    getId('loadoutsLoadCurrent').addEventListener('click', loadoutsCurrent);
     getId('loadoutsLoadDefault').addEventListener('click', () => {
         loadoutsFinal(player.inflation.default);
         if (global.hotkeys.shift) { void loadoutsLoad(player.inflation.default); }
@@ -2047,15 +2044,14 @@ try { //Start everything
         if (lower === 'global') {
             const check = await Prompt("Available options:\n'Reset' ‒ reset global settings\n'Copy' ‒ copy global settings to the clipboard\nOr insert global settings text here to load it");
             if (check === null || check === '') { return; }
-            value += `_${check}`;
+            value += ` ${check}`;
             lower = value.trim().toLowerCase();
         } else if (lower === 'dev') {
             const check = await Prompt(`Available options: (shame on you if you are using it to cheat)${globalSave.developerMode ? "\n'Toggle' ‒ disable developer mode\n'Edit' ‒ edit current player values" : ''}\n'Console' ‒ console all relevant values\n'Reset' ‒ simulate selected tier reset\n'Refund' ‒ refund selected tier Upgrades\n'Export' ‒ claim current export rewards`);
             if (check === null || check === '') { return; }
-            value += `_${check}`;
+            value += ` ${check}`;
             lower = value.trim().toLowerCase();
         }
-        lower = lower.replaceAll('_', ' ');
 
         if (lower === 'copy' || lower === 'global copy') {
             const save = lower === 'global copy' ? saveGlobalSettings(true) : saveGame(true);
@@ -2100,7 +2096,7 @@ try { //Start everything
             } else { localStorage.clear(); }
             window.location.reload();
             void Alert('Awaiting game reload');
-        } else if (lower === 'dev toggle' && (value === 'deV_Toggle' || globalSave.developerMode)) {
+        } else if (lower === 'dev toggle' && (value === 'DEV Toggle' || globalSave.developerMode)) {
             Notify(`Developer mode is ${((globalSave.developerMode = !globalSave.developerMode)) ? 'now' : 'no longer'} active`);
             saveGlobalSettings();
         } else if (lower.includes('dev edit') && globalSave.developerMode) {
@@ -2127,7 +2123,7 @@ try { //Start everything
             } else { pointer[last] = parsed; }
             if (check[2] !== 'false') { updatePlayer(player, false); }
         } else if (lower === 'dev console') {
-            console.log(deepClone(player), deepClone(globalSave), deepClone(global));
+            console.log(deepClone(player), deepClone(globalSave), deepClone(global), deepClone(effectsCache));
         } else if (lower.includes('dev reset')) {
             value = lower[9] === ' ' ? value.slice(10) :
                 await Prompt("Which reset tier to simulate, no rewards:\n'Stage', 'Vacuum' (resets Universe age), 'Universe' (removes true Vacuum Inflaton), 'Multiverse'\nDue to bug related reasons must be done outside of Challenges");
@@ -2387,7 +2383,17 @@ try { //Start everything
 
     /* Post */
     document.head.append(specialHTML.styleSheet);
-    if (URLData.tab !== undefined || URLData.subtab !== undefined) {
+    if (URLData.tab !== undefined || URLData.subtab !== undefined || URLData.stage !== undefined) {
+        const oldStage = player.stage.active;
+        if (URLData.stage !== undefined) {
+            const numberTest = Number(URLData.stage);
+            const stage = !isNaN(numberTest) ? numberTest : global.stageInfo.word.indexOf(`${URLData.stage[0].toUpperCase()}${URLData.stage.slice(1).toLowerCase()}`);
+            if (global.stageInfo.activeAll.includes(stage)) {
+                player.stage.active = stage;
+                global.trueActive = stage;
+            }
+        }
+
         let tab = URLData.tab;
         if (tab !== undefined) {
             const numberTest = Number(tab);
@@ -2403,6 +2409,10 @@ try { //Start everything
         }
         if (tab !== global.tabs.current) { switchTab(tab as gameTab); }
         if (subtab !== undefined && tab === global.tabs.current && subtab !== global.tabs[tab].current) { switchTab(tab, subtab as gameSubtab); }
+        if (oldStage !== player.stage.active) {
+            getId(`stageSwitch${oldStage}`).style.textDecoration = '';
+            getId(`stageSwitch${player.stage.active}`).style.textDecoration = 'underline' + (global.trueActive !== player.stage.active ? ' dashed' : '');
+        }
     }
     if (globalSave.theme !== null) {
         if (getId(`switchTheme${globalSave.theme}`, true) === null) {

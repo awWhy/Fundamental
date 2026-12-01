@@ -44,7 +44,7 @@ export const globalSave: globalSaveType = {
     } as globalSaveType['numbers'],
     resources: ['energy', 'drops', 'accretion_mass', 'stardust'],
     resourcesXY: ['', ''],
-    toggles: [false, false, false, false, false, false, true, false, false, false, false],
+    toggles: [false, false, false, false, false, false, true, false, false, false, false, false],
     format: ['.', ''],
     theme: null,
     slot: 0,
@@ -1905,7 +1905,7 @@ export const openHotkeys = () => {
         <label id="stageLeftHotkey"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">change active Stage to the previous one</span></label>
         <label id="makeStructureHotkey"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">make a Structure</span></label>
         <p id="makeAllHotkey"><span></span> <span class="whiteText">or</span> <label><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">make all Structures</span></label></p>
-        <label id="enterChallengeHotkey"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">enter the Challenge</span></label>
+        <label id="enterChallengeHotkey"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">enter or exit Challenge</span></label>
         <p id="exitChallengeHotkey"><span></span> <span class="whiteText">or</span> <label><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">exit out of the current Challenge</span></label></p>
         <div>
             <label id="createAllHotkey"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Upgrades</span></label>
@@ -1946,14 +1946,18 @@ export const openHotkeys = () => {
         </div>
         <p>Holding Enter on last selected button will repeatedly press it, also works with Mouse and Touch events on some buttons</p>
         <p>Shift clicking the hotkey will set it to the default value or remove it</p>
-        <p>Numlock being ON can break Numpad hotkeys</p>
-        <label id="hotkeysToggleLabel" class="hasTitle" data-title="Turn ON, if using non-QWERTY layout keyboard">Language dependant hotkeys </label>
+        <p class="redText">Numlock being ON will break Shift on Numpad hotkeys</p>
+        <label id="hotkeysLabel11">Combine Numbers and Numpad hotkeys </label>
+        <label id="hotkeysLabel0" class="hasTitle" data-title="Turn ON, if using non-QWERTY layout keyboard">Language dependant hotkeys </label>
         <button type="button" id="restoreHotkeys" class="selectBtn">Restore default hotkeys values</button>`;
-        const toggle = getId('globalToggle0');
-        const toggleLabel = getId('hotkeysToggleLabel');
-        toggleLabel.addEventListener('mouseenter', showHoverTitle);
-        toggleLabel.append(toggle);
-        toggle.style.display = '';
+        const toggle1 = getId('globalToggle0');
+        const toggleLabel1 = getId('hotkeysLabel0');
+        toggleLabel1.addEventListener('mouseenter', showHoverTitle);
+        toggleLabel1.append(toggle1);
+        toggle1.style.display = '';
+        const toggle2 = getId('globalToggle11');
+        getId('hotkeysLabel11').append(toggle2);
+        toggle2.style.display = '';
         specialHTML.styleSheet.textContent += ` #hotkeysHTML { display: flex; flex-direction: column; align-items: center; row-gap: 0.2em; }
             #hotkeysHTML > div { display: grid; grid-template-columns: 1fr 1fr 1fr; width: 100%; gap: 0.3em; }
             #hotkeysHTML > div label { justify-self: center; width: max-content; }`;
@@ -1987,18 +1991,18 @@ export const openHotkeys = () => {
                     if (event.altKey) { prefix += 'Alt '; }
                     if (number) {
                         if (code.includes('Digit') || code.includes('Numpad')) {
-                            result = prefix + (code.includes('Numpad') ? 'Numpad' : 'Numbers');
+                            result = `${prefix}${code.includes('Numpad') ? 'Numpad' : 'Numbers'}`;
                         } else {
                             getId('hotkeysMessage').textContent = 'Only numbers can be used here';
                             return;
                         }
                     } else {
                         if (code.includes('Digit') || code.includes('Numpad')) {
-                            result = prefix + code.replace('Digit', '').replace('Numpad', 'Num ');
+                            result = `${prefix}${code.replace('Digit', '').replace('Numpad', 'Num ')}`;
                         } else {
                             result = key.length === 1 ? (globalSave.toggles[0] ? key.toUpperCase() : code.replace('Key', '')) :
                                 (globalSave.toggles[0] ? key : code).replaceAll(/([A-Z]+)/g, ' $1').trimStart();
-                            result = result !== '' ? prefix + result : null;
+                            result = result !== '' ? `${prefix}${result}` : null;
                         }
                     }
                     finish();

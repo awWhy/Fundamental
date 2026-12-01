@@ -1959,7 +1959,7 @@ export const getChallengeRewards = () => {
                 failText = 'Too many Universes';
             }
 
-            text += `<div><p><span class="${unlocked ? 'greenText' : 'redText'}">→ </span>Complete with ${format(i)} self-made Universes${failText !== undefined ? ` <span class="redText">(${failText})</span>` : !unlocked && globalSave.SRSettings[0] ? ' (Not completed)' : ''}</p>
+            text += `<div><p><span class="${unlocked ? 'greenText' : 'redText'}">→ </span>Complete with ${format(i)} self-made Universes${i === 0 ? ' (WIP)' : ''}${failText !== undefined ? ` <span class="redText">(${failText})</span>` : !unlocked && globalSave.SRSettings[0] ? ' (Not completed)' : ''}</p>
             <p><span class="${unlocked ? 'greenText' : 'redText'}">Reward: </span>${unlocked ? info.rewardText[i] : 'Effect is not yet known'}</p></div>`;
         }
     }
@@ -2246,36 +2246,21 @@ export const format = (input: number | Overlimit, settings = {} as { type?: 'num
 };
 
 export const stageUpdate = (changed = true, ignoreOffline = false) => {
-    const { stageInfo, buildingsInfo } = global;
-    const { active, current } = player.stage;
-    const highest = player.progress.main;
-    const activeAll = stageInfo.activeAll;
-    const vacuum = player.inflation.vacuum;
-    const challenge = player.challenges.active;
-
-    activeAll.length = 0;
-    if (vacuum) {
-        activeAll.push(1);
-        if (player.researchesExtra[1][2] >= 2) { activeAll.push(2); }
-        if (current >= 2) { activeAll.push(3); } //player.researchesExtra[1][2] >= 1
-        if (current >= 4) { activeAll.push(4); } //player.accretion.rank >= 6
-        if (current >= 5 && player.strangeness[5][3] >= 1) { activeAll.push(5); } //player.elements[26] >= 1
-    } else {
-        if (current === 1 || (challenge !== 1 && player.milestones[1][1] >= 6)) { stageInfo.activeAll.push(1); }
-        if (current === 2 || (challenge !== 1 && player.milestones[2][1] >= 7)) { stageInfo.activeAll.push(2); }
-        if (current === 3 || (challenge !== 1 && player.milestones[3][1] >= 7)) { stageInfo.activeAll.push(3); }
-        if (current >= 4) { activeAll.push(4); }
-        if (current >= 5) { activeAll.push(5); } //player.elements[26] >= 1
-    }
-    if (highest >= 18) { activeAll.push(6); } //current >= 6
+    assignResetInformation.activeStages();
     if (global.offline.active && !ignoreOffline) {
         if (!global.offline.stage[1]) { global.offline.stage[1] = changed; }
         return;
     }
+    const { stageInfo, buildingsInfo } = global;
+    const { active, current } = player.stage;
+    const highest = player.progress.main;
+    const vacuum = player.inflation.vacuum;
+    const challenge = player.challenges.active;
 
     for (let s = 1; s <= 6; s++) {
+        for (const element of getClass(`stage${s}Include`)) { element.style.display = stageInfo.activeAll.includes(s) ? '' : 'none'; }
+        if (!changed) { continue; }
         for (const element of getClass(`stage${s}Only`)) { element.style.display = active === s ? '' : 'none'; }
-        for (const element of getClass(`stage${s}Include`)) { element.style.display = activeAll.includes(s) ? '' : 'none'; }
     }
 
     const stageWord = getId('stageWord');
@@ -2291,7 +2276,7 @@ export const stageUpdate = (changed = true, ignoreOffline = false) => {
 
     if (highest < 25) {
         if (highest < 17) { getId('globalStatsButton').style.display = vacuum && current >= 2 ? '' : 'none'; }
-        if (highest < 18) { getId('stageSelect').style.display = activeAll.length > 1 ? '' : 'none'; }
+        if (highest < 18) { getId('stageSelect').style.display = stageInfo.activeAll.length > 1 ? '' : 'none'; }
         if (active === 6) { getId('verse1').style.display = 'none'; }
     }
     if (!vacuum) {

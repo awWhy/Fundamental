@@ -50,14 +50,14 @@ export const timeUpdate = (tick: number, timeWarp: null | number = null) => {
     if (player.toggles.verses[0] && universes.current >= 21) { buyVerse(0, true); }
     endResetCheck(true);
     if (player.inflation.vacuum) {
-        stageResetCheck(5, trueSeconds);
+        stageResetCheck(5, true, trueSeconds);
     } else {
         if (((player.toggles.normal[5] && !player.inflation.falseDone) || player.challenges.active === 1) && auto[9]) { mergeResetCheck(null); }
-        if (player.toggles.normal[6] && universes.lowest[0] <= 1) { stageResetCheck(6, 0); }
-        stageResetCheck(5, trueSeconds);
-        stageResetCheck(3, 0);
-        stageResetCheck(2, 0);
-        stageResetCheck(1, 0);
+        if (player.toggles.normal[6] && universes.lowest[0] <= 1) { stageResetCheck(6, true, 0); }
+        stageResetCheck(5, true, trueSeconds);
+        stageResetCheck(3, true, 0);
+        stageResetCheck(2, true, 0);
+        stageResetCheck(1, true, 0);
         if (player.challenges.active === 1 && time.stage > 600) {
             if (stageResetCheck(player.stage.current)) {
                 stageResetReward(player.stage.current);
@@ -1054,6 +1054,26 @@ export const assignResetInformation = {
         return (global.inflationInfo.newFluid = ((Math.log2(Math.max(player.buildings[6][0].current.toNumber() / 1e8, 1)) + player.darkness.energy) * (2 ** player.tree[0][7]) +
             effective ** (1 / soft)) ** soft - effective);
     },
+    activeStages: () => {
+        const current = player.stage.current;
+        const activeAll = global.stageInfo.activeAll;
+        activeAll.length = 0;
+        if (player.inflation.vacuum) {
+            activeAll.push(1);
+            if (player.researchesExtra[1][2] >= 2) { activeAll.push(2); }
+            if (current >= 2) { activeAll.push(3); } //player.researchesExtra[1][2] >= 1
+            if (current >= 4) { activeAll.push(4); } //player.accretion.rank >= 6
+            if (current >= 5 && player.strangeness[5][3] >= 1) { activeAll.push(5); } //player.elements[26] >= 1
+        } else {
+            const stability = player.challenges.active === 1;
+            if ((!stability && player.milestones[1][1] >= 6) || current === 1) { activeAll.push(1); }
+            if ((!stability && player.milestones[2][1] >= 7) || current === 2) { activeAll.push(2); }
+            if ((!stability && player.milestones[3][1] >= 7) || current === 3) { activeAll.push(3); }
+            if (current >= 4) { activeAll.push(4); }
+            if (current >= 5) { activeAll.push(5); } //player.elements[26] >= 1
+        }
+        if (player.progress.main >= 18) { activeAll.push(6); } //current >= 6
+    },
     /** Interstellar only, also assigns related cache */
     quarksGain: () => {
         let multiplier = global.mergeInfo.galaxies + 1;
@@ -1889,7 +1909,7 @@ export const buyStrangeness = (upgrade: number, stageIndex: number, type: 'stran
 };
 
 /** Returns true if refund successfull or nothing to refund */
-export const inflationRefund = async(noConfirmation = false, loadout = false): Promise<boolean> => {
+export const inflationRefundUser = async(noConfirmation = false, loadout = false): Promise<boolean> => {
     const inflaton = player.cosmon[0];
     if (inflaton.current === inflaton.total && player.tree[0][0] < 1) { return true; }
     const challenge = player.challenges.active;
@@ -2421,7 +2441,7 @@ const autoStrangeness = () => {
     if (auto.length === 0) { auto[0] = [-1, 0]; }
 };
 
-const endResetCheck = (peak = false): boolean => {
+const endResetCheck = (peak = false/*, auto = false*/): boolean => {
     if (global.versesInfo.true < 1 && player.darkness.energy < 1000) { return false; }
 
     if (peak) {
@@ -2434,9 +2454,8 @@ const endResetCheck = (peak = false): boolean => {
     return true;
 };
 export const endResetUser = async(multiverse = false) => {
-    if (multiverse) {
-        if (!checkVerse(1) || calculateVerseCost(1) > global.versesInfo.types) { return false; }
-    } else if (!endResetCheck() || player.progress.main < 20) { return; }
+    if (!endResetCheck(true) || player.progress.main < 20 || //Updates peak rate
+        (multiverse && (!checkVerse(1) || calculateVerseCost(1) > global.versesInfo.types))) { return; }
 
     if (player.toggles.confirm[6] !== 'None') {
         const type = !multiverse && player.inflation.vacuum && player.darkness.energy >= 1000 ? 1 : 0;
@@ -2458,7 +2477,7 @@ export const endResetUser = async(multiverse = false) => {
         if (player.toggles.confirm[6] === 'All') { array.push("'All' confirmation is enabled"); }
         if (array.length !== 0) {
             if (!await Confirm(`Prevented End reset because ${array.join(',\nAlso ')}\nReset anyway?`)) { return; }
-            if (!multiverse && !endResetCheck()) { return Notify('End reset canceled, requirements are no longer met'); }
+            if (!endResetCheck(true) && !multiverse) { return Notify('End reset canceled, requirements are no longer met'); }
         }
     }
 
@@ -2503,13 +2522,12 @@ const endReset = (multiverse = false) => {
 };
 
 /** Returns true for Auto, only if reset happened */
-export const stageResetCheck = (stageIndex: number, quarks = null as number | null): boolean => {
+export const stageResetCheck = (stageIndex: number, peak = false, quarks = null as number | null): boolean => {
     if (stageIndex === 5) {
         if (player.challenges.active === 0 && player.toggles.supervoid) { return false; }
-        if (quarks !== null) {
-            if (player.elements[26] < 0.5) { return false; }
-            assignResetInformation.quarksGain();
-
+        if (player.elements[26] < 0.5) { return false; }
+        assignResetInformation.quarksGain();
+        if (peak) {
             const peak = player.stage.peak;
             const peakCheck = global.strangeInfo.strange0Gain / player.time.stage;
             if (peak[0] < peakCheck) {
@@ -2520,19 +2538,18 @@ export const stageResetCheck = (stageIndex: number, quarks = null as number | nu
                 }
                 peak[1] = player.time.stage;
             }
-
-            if (player.elements[26] < 1) { return false; }
+        }
+        if (player.elements[26] < 1) { return false; }
+        if (quarks !== null) {
             if (player.challenges.active !== 1) { gainStrange(0, quarks); }
 
             if (!player.toggles.auto[0] || player.strangeness[5][6] < (player.inflation.vacuum ? 1 : 2) || player.challenges.active !== null ||
                 (player.toggles.normal[4] && player.toggles.auto[9] && player.upgrades[5][3] === 1 && player.strangeness[5][9] >= 1 && player.merge.input[0] <= 0 && (player.inflation.vacuum || (player.tree[1][9] >= 1 && player.tree[0][4] >= 1)) && player.merge.resets < calculateEffects.mergeMaxResets())) { return false; }
             const which = stageResetType();
-            if (player.stage.input[which] <= 0 || player.stage.input[which] > (which === 3 ? player.time.stage - peak[1] : which === 2 ? player.time.stage : global.strangeInfo.strange0Gain)) { return false; }
+            if (player.stage.input[which] <= 0 || player.stage.input[which] > (which === 3 ? player.time.stage - player.stage.peak[1] : which === 2 ? player.time.stage : global.strangeInfo.strange0Gain)) { return false; }
             stageResetReward(stageIndex);
             return true;
         }
-        if (player.elements[26] < 1) { return false; }
-        assignResetInformation.quarksGain();
         return true;
     } else if (player.inflation.vacuum) { return false; }
     if (stageIndex === 6) {
@@ -2545,9 +2562,8 @@ export const stageResetCheck = (stageIndex: number, quarks = null as number | nu
         if (player.buildings[1][3].current.lessThan(1.67133125e21)) { return false; }
     } else { return false; }
 
+    if (peak && player.stage.peak[1] === 0 && stageIndex === Math.min(player.stage.current, 5)) { player.stage.peak[1] = player.time.stage; }
     if (quarks !== null) { //Just checks if auto
-        if (player.stage.peak[1] === 0 && stageIndex === Math.min(player.stage.current, 5)) { player.stage.peak[1] = player.time.stage; }
-
         if (!player.toggles.auto[0] || player.strangeness[5][6] < 1) { return false; }
         if (stageIndex === 6) {
             if (player.challenges.active === 1) { return false; }
@@ -2563,12 +2579,12 @@ export const stageResetCheck = (stageIndex: number, quarks = null as number | nu
 };
 export const stageResetUser = async() => {
     const active = player.inflation.vacuum || (player.stage.active === 4 && player.progress.main >= 10) ? 5 : player.stage.active;
-    if (!stageResetCheck(active)) { return; }
+    if (!stageResetCheck(active, true)) { return; }
 
     if (player.toggles.confirm[0] !== 'None') {
         const array = [];
         if (active === 5) {
-            if (player.inflation.vacuum || (player.tree[0][4] >= 1 && player.challenges.active !== 1)) {
+            if (player.inflation.vacuum || (player.tree[0][4] >= 1 && player.tree[1][9] >= 1 && player.challenges.active !== 1)) {
                 if (checkVerse(0) && calculateVerseCost(0) <= global.mergeInfo.score) {
                     array.push('can create the Universe');
                 }
@@ -2591,7 +2607,7 @@ export const stageResetUser = async() => {
         if (player.toggles.confirm[0] === 'All') { array.push("'All' confirmation is enabled"); }
         if (array.length !== 0) {
             if (!await Confirm(`Prevented ${!player.inflation.vacuum ? `${global.stageInfo.word[active === 5 ? 4 : active]} ` : ''}Stage reset because ${array.join(',\nAlso ')}\nReset anyway?`)) { return; }
-            if (!stageResetCheck(active)) { return Notify('Stage reset canceled, requirements are no longer met'); }
+            if (!stageResetCheck(active, true)) { return Notify('Stage reset canceled, requirements are no longer met'); }
         }
     }
     stageResetReward(active);

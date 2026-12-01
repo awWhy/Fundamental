@@ -1013,7 +1013,7 @@ export const global: globalType = {
             () => `Base for organics, it will increase the boost from Red giants by ^${format(calculateEffects.element6())}.`,
             () => "The most abundant Element in the atmosphere of some Planets, it allows for 2 more levels of 'Star system'.",
             () => `An oxidizing agent that will make Interstellar Stars cost scale even slower. (-${format(0.05)} less)`,
-            () => "Highly toxic and reactive, +12 to max level of 'Planetary system'.",
+            () => "Highly toxic and reactive, +12 to the max level of 'Planetary system'.",
             () => `A noble 2x boost to the Solar mass gain${player.inflation.vacuum ? ' and delay to the Preons hardcap' : ''}.`,
             () => "Through leaching will increase max level of 'Protoplanetary disk' by +1.",
             () => 'Stars are inside you, as well Neutron stars will improve themselves by log4 of their own amount.',
@@ -1034,7 +1034,7 @@ export const global: globalType = {
             () => `Combined and ready to make Red giants effect improve Brown dwarfs.\nAlso improves '[24] Chromium' Element by +^${format(0.01)}.`,
             () => `Slow to react, but it will increase effective amount of Red giants ${format(1.5)}.\nOh, and it also will increase max level of 'Star system' by +1.`,
             () => `Does not need to be prepared to increase Stage reset reward base with arithmetic progression of '[26] Iron' effect and a Step of ${format(0.01)}.`,
-            () => `First of new Elements to come, increases max allowed Merge resets by +1 for every new Element past '[29] Copper'.\n(Currently highest created Element in the current Stage reset is '${global.elementsInfo.name[player.collapse.highest]}', equals to +${Math.max(player.collapse.highest - 29, 0)} allowed Merges)`,
+            () => `First of new Elements to come, increases max allowed ${player.challenges.active === 0 ? 'unsafe ' : ''}Merge resets by +1 for every new Element past '[29] Copper'.\n(Currently highest created Element in the current Stage reset is '${global.elementsInfo.name[player.collapse.highest]}', equals to +${Math.max(player.collapse.highest - 29, 0)} allowed ${player.challenges.active === 0 ? 'unsafe ' : ''}Merges)`,
             () => "Will melt in the palm of your hand to increase max level of 'Star system' by +1.",
             () => `Too late to appear, but it will make Galaxies scale in cost slower by ${format(-0.01)} anyway.`,
             () => 'Toxic enough to make Red giants effect improve Red supergiants.',
@@ -1327,7 +1327,7 @@ export const global: globalType = {
             () => `Gain ${format(1.4)} times more Cosmons from Universes on End resets.\n(Doesn't include true Vacuum Cosmon, max level will be increased after spending ${format((4 ** (global.treeInfo[1].max[3] + 2) - 4) / 1.5 - player.cosmon[1].total + player.cosmon[1].current, { padding: true })} more Cosmons)`,
             () => `True Vacuum only, gain +1 free Goal, improve Discharge base by +${format(0.1)} (immune to the softcap) and decrease requirement scaling by -${format(0.5)} with every level.`,
             () => "True Vacuum only, make 'Ocean world' Strangeness old effect always active and add new effect to improve related formula.\nSecond level will make 'Natural Vaporization' Cloud Research old effect always active and add new effect to unlock 1% > 10% passive Clouds gain over 5 levels, 10 times stronger with 'Automatic Vaporization' level 2, this level will also slightly improve Submersion formula.\nThird level will slightly improve strength of the following Strangeness: 'Better improvement', 'More Moles', 'Bigger Puddles', 'Improved flow', will also make Void increase max level for the first two and finally add new Upgrade for 'Galactic tide' level 2.\nFinal level will make most of Submerged (not Moles) immune to pre-Stage resets, Vaporization will only reset Microworld and Submerged Stages.",
-            () => `True Vacuum only, make effective Rank boost even more: (all effects are per Rank)\n+${format(0.5)} Discharge goals at level 1, +1 to max level of 'Planetary system' Interstellar Research at level 2, ${format(1.01)}x to the Solar mass gain at level 3 and finally ${format(1.02)}x to Stage reset reward at level 4.`,
+            () => `True Vacuum only, make effective Rank boost even more: (all effects are per Rank)\n+${format(0.5)} Discharge goals at level 1, +1 to the max level of 'Planetary system' Interstellar Research at level 2, ${format(1.01)}x to the Solar mass gain at level 3 and finally ${format(1.02)}x to Stage reset reward at level 4.`,
             () => "True Vacuum only, reclaim up to 25% of Remnants once (doesn't affect Milestones).\nSecond level will increase max level of 'Galactic tide' Strangeness, but only provides passive effect until level 3.\nThird level also increases max level of 'Main giants' by +2, improves effect and makes it affect Neutron stars.\nFinal level will increase max level of 'Automatic Collapse' Strangeness.",
             () => { //[8]
                 let unlocks = 'none';
@@ -1355,7 +1355,7 @@ export const global: globalType = {
         effectText: [
             () => `Increase basic resources gain by ${format(1.4)}, Tachyons gain by ${format(1.2)}.\n(Basic resources includes Molecules, Drops, Mass, Stardust and ${global.buildingsInfo.name[6][0]})`,
             () => `Increase max level for 'More global speed', 'More Strange quarks' and 'More Strangelets' by +4.\nCosmon costs for new levels are ${format(calculateTreeCost(0, 1, 8 + player.tree[2][1] * 4))}, ${format(calculateTreeCost(1, 1, 8 + player.tree[2][1] * 4))} and ${format(calculateTreeCost(2, 1, 4 + player.tree[2][1] * 4))}.`,
-            () => "Increase max level for 'Overboost', 'Strange gain' and 'Better rewards' by +1'.",
+            () => "Increase max level for 'Overboost', 'Strange gain' and 'Better rewards' by +1.",
             () => 'Gain extra 1 + Multiverses extra Inflatons per level.',
             () => 'Convert 1 unsafe Merge reset into safe.\nIf there is no unsafe resets to convert, before this Inflation, then adds one.'
         ],
@@ -1551,33 +1551,33 @@ export const global: globalType = {
                 () => 'Perform the Discharge',
                 () => 'Unlock Accretion Stage',
                 () => 'Unlock Submerged Stage',
-                () => player.progress.main >= 25 ? "Create the 'Nuclear fission'" : null
+                () => player.progress.main >= 25 ? "Create the 'Nuclear fission' (WIP)" : null
             ], [
                 () => 'Vaporize the Drops',
                 () => `Have more than ${format(1e4)} Clouds`,
-                () => player.progress.main >= 20 ? (player.challenges.supervoid[3] >= 2 && player.strangeness[3][4] >= 2 ? `Have more than ${format(1e12)} Clouds` : `Reach ${format(1e12)} Clouds with starting Rank`) : null,
-                () => player.progress.main >= 25 ? `Reach ${format(1e40)} Clouds with starting Solar mass` : null
-                //() => player.progress.main >= X ? `Reach ${format(1e100)} Clouds with no Galaxies` : null
+                () => player.progress.main >= 20 ? (player.challenges.supervoid[3] >= 2 && player.strangeness[3][4] >= 2 ? `Have more than ${format(1e12)} Clouds` : `Reach ${format(1e12)} Clouds with starting Rank${global.sessionToggles[0] ? ' (WIP)' : ''}`) : null,
+                () => player.progress.main >= 25 ? `Reach ${format(1e40)} Clouds with starting Solar mass (WIP)` : null
+                //() => player.progress.main >= X ? `Reach ${format(1e100)} Clouds with no Galaxies (WIP)` : null
             ], [
                 () => "Reach 'Meteoroid' Rank",
                 () => "Reach 'Asteroid' Rank",
                 () => "Reach 'Planet' Rank",
                 () => "Reach 'Jovian planet' Rank",
                 () => "Reach 'Protostar' Rank",
-                () => player.progress.main >= 18 ? "Reach 'Protogalaxy' Rank" : null,
-                () => player.progress.main >= 25 ? "Reach 'Protogalaxy +10' Rank" : null
+                () => player.progress.main >= 18 ? `Reach 'Protogalaxy' Rank${global.sessionToggles[0] ? ' (WIP)' : ''}` : null,
+                () => player.progress.main >= 25 ? "Reach 'Protogalaxy +10' Rank (WIP)" : null
             ], [
                 () => 'Cause the Collapse',
                 () => 'Get the first Red giant',
                 () => 'Get the first Neutron star',
-                () => 'Get the first Black hole',
-                () => 'Unlock Intergalactic Stage'
+                () => `Get the first Black hole${global.sessionToggles[0] ? ' (WIP)' : ''}`,
+                () => `Unlock Intergalactic Stage${global.sessionToggles[0] ? ' (WIP)' : ''}`
             ], [
-                () => 'Create a Galaxy',
-                () => player.progress.main >= 20 ? 'Force the Galactic Merge' : null,
-                () => player.progress.main >= 25 ? 'Create a Galaxy group' : null,
-                () => player.progress.main >= 25 ? 'Create a Galaxy cluster' : null
-                //() => player.progress.main >= X ? 'Create a Galaxy supercluster' : null
+                () => `Create a Galaxy${global.sessionToggles[0] ? ' (WIP)' : ''}`,
+                () => player.progress.main >= 20 ? `Force the Galactic Merge${global.sessionToggles[0] ? ' (WIP)' : ''}` : null,
+                () => player.progress.main >= 25 ? `Create a Galaxy group${global.sessionToggles[0] ? ' (WIP)' : ''}` : null,
+                () => player.progress.main >= 25 ? 'Create a Galaxy cluster (WIP)' : null
+                //() => player.progress.main >= X ? 'Create a Galaxy supercluster (WIP)' : null
             ]
         ],
         rewardText: [[
@@ -2131,11 +2131,13 @@ export const updatePlayer = (load: playerType, decode = true): string => {
     Object.assign(player, load);
 
     /* Final preparations */
-    global.trueActive = player.stage.active;
     global.debug.historyStage = null;
     global.debug.historyEnd = null;
     global.debug.timeLimit = false;
 
+    assignResetInformation.activeStages();
+    if (!global.stageInfo.activeAll.includes(player.stage.active)) { player.stage.active = global.stageInfo.activeAll[0]; }
+    global.trueActive = player.stage.active;
     const progress = player.challenges.supervoidMax;
     global.inflationInfo.totalSuper = progress[1] + progress[2] + progress[3] + progress[4] + progress[5];
     const stars = player.buildings[4];
